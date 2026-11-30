@@ -72,3 +72,21 @@ export const users = [
     role: "ADMIN",
   },
 ];
+
+export const tips = [
+  {
+    id: "1",
+    title: "Bien arroser ses plantes",
+    description: "Vérifiez les besoins en eau de votre plante avant de l'arroser.",
+  },
+  {
+    id: "2",
+    title: "Choisir le bon emplacement",
+    description: "Adaptez l'exposition à la lumière selon votre plante.",
+  },
+  {
+    id: "3",
+    title: "Quand rempoter une plante ?",
+    description: "Rempotez votre plante lorsque ses racines manquent de place.",
+  },
+];

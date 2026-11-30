@@ -1,8 +1,21 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getPlantById } from "@/lib/queries";
 
-export default async function PlantDetailPage({
+export default function PlantDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<p>Chargement de la plante...</p>}>
+      <PlantDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function PlantDetail({
   params,
 }: {
   params: Promise<{ id: string }>;

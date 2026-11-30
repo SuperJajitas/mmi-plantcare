@@ -1,4 +1,4 @@
-import { plants, careLogs, users } from "./data";
+import { plants, careLogs, users, tips } from "./data";
 
 export async function getPlants() {
   return plants;
@@ -14,4 +14,8 @@ export async function getCareLogs() {
 
 export async function getUsers() {
   return users;
+}
+
+export async function getTips() {
+  return tips;
 }
