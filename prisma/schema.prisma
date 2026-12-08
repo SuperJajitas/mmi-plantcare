@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum CareType {
+  WATERING
+  FERTILIZING
+  REPOTTING
+  MISTING
+  TREATMENT
+  OTHER
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+
+  plants Plant[]
+}
+
+model Plant {
+  id                Int       @id @default(autoincrement())
+  name              String
+  specie            String
+  description       String
+  image             String?
+  location          String
+  wateringFrequency Int
+  lastWateredAt     DateTime?
+  createdAt         DateTime  @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  careLogs CareLog[]
+}
+
+model CareLog {
+  id          Int      @id @default(autoincrement())
+  type        CareType
+  description String
+  date        DateTime @default(now())
+
+  plantId Int
+  plant   Plant @relation(fields: [plantId], references: [id], onDelete: Cascade)
+}

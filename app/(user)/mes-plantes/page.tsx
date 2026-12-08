@@ -1,22 +1,39 @@
 import Link from "next/link";
-import { getPlants } from "@/lib/queries";
+import { Suspense } from "react";
+import { getPlants } from "@/lib/data";
 
-export default async function PlantsPage() {
-  const plants = await getPlants();
-
+export default function PlantsPage() {
   return (
     <main>
       <h1>Mes plantes</h1>
 
-      <ul>
-        {plants.map((plant) => (
-          <li key={plant.id}>
-            <Link href={`/mes-plantes/${plant.id}`}>
-              {plant.name} - {plant.species}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Link href="/mes-plantes/nouvelle">
+        Ajouter une plante
+      </Link>
+
+      <Suspense fallback={<p>Chargement des plantes...</p>}>
+        <PlantsList />
+      </Suspense>
     </main>
+  );
+}
+
+async function PlantsList() {
+  const plants = await getPlants();
+
+  if (plants.length === 0) {
+    return <p>Vous ne possédez aucune plante.</p>;
+  }
+
+  return (
+    <ul>
+      {plants.map((plant) => (
+        <li key={plant.id}>
+          <Link href={`/mes-plantes/${plant.id}`}>
+            {plant.name} - {plant.specie}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

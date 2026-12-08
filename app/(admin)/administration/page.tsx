@@ -1,34 +1,67 @@
 import Link from "next/link";
-import { getUsers, getPlants, getCareLogs } from "@/lib/queries";
+import { Suspense } from "react";
+import { getAdminStats } from "@/lib/data";
 
-export default async function AdminPage() {
-  const [users, plants, careLogs] = await Promise.all([
-    getUsers(),
-    getPlants(),
-    getCareLogs(),
-  ]);
-
+export default function AdminPage() {
   return (
     <main>
       <h1>Administration</h1>
 
-      <section>
+      <Suspense fallback={<p>Chargement des statistiques...</p>}>
+        <AdminStats />
+      </Suspense>
+    </main>
+  );
+}
+
+async function AdminStats() {
+  const { userCount, plantCount, careLogCount } =
+    await getAdminStats();
+
+  return (
+    <div className="grid gap-6 md:grid-cols-3">
+      <section className="card">
         <h2>Utilisateurs</h2>
-        <p>Nombre d'utilisateurs : {users.length}</p>
-        <Link href="/administration/utilisateurs">
+
+        <p className="text-4xl font-bold text-primary">
+          {userCount}
+        </p>
+
+        <p className="text-muted">
+          Utilisateurs inscrits
+        </p>
+
+        <Link
+          href="/administration/utilisateurs"
+          className="btn"
+        >
           Gérer les utilisateurs
         </Link>
       </section>
 
-      <section>
+      <section className="card">
         <h2>Plantes</h2>
-        <p>Nombre de plantes : {plants.length}</p>
+
+        <p className="text-4xl font-bold text-primary">
+          {plantCount}
+        </p>
+
+        <p className="text-muted">
+          Plantes enregistrées
+        </p>
       </section>
 
-      <section>
+      <section className="card">
         <h2>Entretiens</h2>
-        <p>Nombre d'entretiens : {careLogs.length}</p>
+
+        <p className="text-4xl font-bold text-primary">
+          {careLogCount}
+        </p>
+
+        <p className="text-muted">
+          Entretiens enregistrés
+        </p>
       </section>
-    </main>
+    </div>
   );
 }

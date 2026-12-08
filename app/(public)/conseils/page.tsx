@@ -1,4 +1,4 @@
-import { getTips } from "@/lib/queries";
+import { getTips } from "@/lib/data";
 
 export default async function TipsPage() {
   const tips = await getTips();

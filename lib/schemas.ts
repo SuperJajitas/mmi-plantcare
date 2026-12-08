@@ -27,4 +27,11 @@ export const plantSchema = z.object({
     .int("La fréquence doit être un nombre entier.")
     .min(1, "La fréquence minimale est de 1 jour.")
     .max(365, "La fréquence maximale est de 365 jours."),
+
+    
 });
+
+export const plantIdSchema = z.number()
+  .int()
+  .positive()
+  .max(2147483647);

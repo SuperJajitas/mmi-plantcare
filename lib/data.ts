@@ -1,78 +1,85 @@
-export const plants = [
-  {
-    id: "1",
-    name: "Monstera",
-    species: "Monstera deliciosa",
-    description: "Une plante tropicale aux grandes feuilles.",
-    location: "Salon",
-    wateringFrequency: 7,
-    userId: "1",
-  },
-  {
-    id: "2",
-    name: "Aloe Vera",
-    species: "Aloe barbadensis",
-    description: "Une plante grasse facile à entretenir.",
-    location: "Chambre",
-    wateringFrequency: 14,
-    userId: "1",
-  },
-  {
-    id: "3",
-    name: "Basilic",
-    species: "Ocimum basilicum",
-    description: "Une plante aromatique.",
-    location: "Cuisine",
-    wateringFrequency: 3,
-    userId: "1",
-  },
-];
+import { connection } from "next/server";
+import { db } from "./db";
 
-export const careLogs = [
-  {
-    id: "1",
-    type: "WATERING",
-    description: "Arrosage du Monstera",
-    date: "2026-11-28",
-    plantId: "1",
-  },
-  {
-    id: "2",
-    type: "REPOTTING",
-    description: "Rempotage de l'Aloe Vera",
-    date: "2026-11-25",
-    plantId: "2",
-  },
-  {
-    id: "3",
-    type: "FERTILIZING",
-    description: "Ajout d'engrais au Basilic",
-    date: "2026-11-29",
-    plantId: "3",
-  },
-];
+// Utilisateur temporaire en attendant l'authentification
+export async function getCurrentUser() {
+  await connection();
 
-export const users = [
-  {
-    id: "1",
-    name: "Lucas",
-    email: "lucas@example.com",
-    role: "USER",
-  },
-  {
-    id: "2",
-    name: "Emma",
-    email: "emma@example.com",
-    role: "USER",
-  },
-  {
-    id: "3",
-    name: "Admin",
-    email: "admin@example.com",
-    role: "ADMIN",
-  },
-];
+  return db.user.findUniqueOrThrow({
+    where: { email: "ethan@example.com" },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+    },
+  });
+}
 
+// Récupérer les plantes de l'utilisateur
+export async function getPlants() {
+  const user = await getCurrentUser();
+
+  return db.plant.findMany({
+    where: { userId: user.id },
+    orderBy: { name: "asc" },
+  });
+}
+
+// Récupérer une plante par son identifiant
+export async function getPlantById(id: string) {
+  const user = await getCurrentUser();
+  const plantId = Number(id);
+
+  if (!Number.isSafeInteger(plantId) || plantId <= 0) {
+    return null;
+  }
+
+  return db.plant.findFirst({
+    where: {
+      id: plantId,
+      userId: user.id,
+    },
+  });
+}
+
+// Récupérer les soins de l'utilisateur
+export async function getCareLogs() {
+  const user = await getCurrentUser();
+
+  return db.careLog.findMany({
+    where: {
+      plant: { userId: user.id },
+    },
+    include: {
+      plant: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      date: "desc",
+    },
+  });
+}
+
+// Récupérer les utilisateurs
+export async function getUsers() {
+  await connection();
+
+  return db.user.findMany({
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+    },
+  });
+}
+
+// Conseils statiques
 export const tips = [
   {
     id: "1",
@@ -90,3 +97,36 @@ export const tips = [
     description: "Rempotez votre plante lorsque ses racines manquent de place.",
   },
 ];
+
+export async function getTips() {
+  return tips;
+}
+
+export async function getDashboardStats() {
+  const user = await getCurrentUser();
+
+  const [plantCount, careLogCount] = await Promise.all([
+    db.plant.count({
+      where: { userId: user.id },
+    }),
+    db.careLog.count({
+      where: {
+        plant: { userId: user.id },
+      },
+    }),
+  ]);
+
+  return { plantCount, careLogCount };
+}
+
+export async function getAdminStats() {
+  await connection();
+
+  const [userCount, plantCount, careLogCount] = await Promise.all([
+    db.user.count(),
+    db.plant.count(),
+    db.careLog.count(),
+  ]);
+
+  return { userCount, plantCount, careLogCount };
+}
