@@ -1,19 +1,12 @@
-import { connection } from "next/server";
+import "server-only";
 import { db } from "./db";
+import { requireUser, requireAdminPage } from "./session";
 
-// Utilisateur temporaire en attendant l'authentification
+// Récupérer l'utilisateur réellement connecté
 export async function getCurrentUser() {
-  await connection();
+  const session = await requireUser();
 
-  return db.user.findUniqueOrThrow({
-    where: { email: "ethan@example.com" },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-    },
-  });
+  return session.user;
 }
 
 // Récupérer les plantes de l'utilisateur
@@ -65,9 +58,9 @@ export async function getCareLogs() {
   });
 }
 
-// Récupérer les utilisateurs
+// Récupérer les utilisateurs (administrateur uniquement)
 export async function getUsers() {
-  await connection();
+  await requireAdminPage();
 
   return db.user.findMany({
     select: {
@@ -102,6 +95,7 @@ export async function getTips() {
   return tips;
 }
 
+// Statistiques de l'utilisateur
 export async function getDashboardStats() {
   const user = await getCurrentUser();
 
@@ -119,8 +113,9 @@ export async function getDashboardStats() {
   return { plantCount, careLogCount };
 }
 
+// Statistiques globales (administrateur uniquement)
 export async function getAdminStats() {
-  await connection();
+  await requireAdminPage();
 
   const [userCount, plantCount, careLogCount] = await Promise.all([
     db.user.count(),

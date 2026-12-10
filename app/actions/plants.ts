@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { addPlant } from "@/lib/plants";
-import { getCurrentUser } from "@/lib/data";
+import { requireUser } from "@/lib/session";
 import { plantSchema, plantIdSchema } from "@/lib/schemas";
 import { z } from "zod";
 import { redirect } from "next/navigation";
@@ -32,6 +32,8 @@ export async function createPlant(
   prevState: PlantState,
   formData: FormData
 ): Promise<PlantState> {
+  const { user } = await requireUser();
+
   const raw = {
     name: formData.get("name"),
     species: formData.get("species"),
@@ -55,8 +57,6 @@ export async function createPlant(
     };
   }
 
-  const user = await getCurrentUser();
-
   await addPlant({
     name: result.data.name,
     specie: result.data.species,
@@ -78,6 +78,8 @@ export async function updatePlant(
   prevState: PlantState,
   formData: FormData
 ): Promise<PlantState> {
+  const { user } = await requireUser();
+
   const raw = {
     name: formData.get("name"),
     species: formData.get("species"),
@@ -111,8 +113,6 @@ export async function updatePlant(
     };
   }
 
-  const user = await getCurrentUser();
-
   const updated = await db.plant.updateMany({
     where: {
       id: validId.data,
@@ -144,13 +144,13 @@ export async function updatePlant(
 
 // Suppression d'une plante
 export async function deletePlant(id: number): Promise<void> {
+  const { user } = await requireUser();
+
   const result = plantIdSchema.safeParse(id);
 
   if (!result.success) {
     throw new Error("Identifiant invalide.");
   }
-
-  const user = await getCurrentUser();
 
   const deleted = await db.plant.deleteMany({
     where: {
