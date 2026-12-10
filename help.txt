@@ -1,0 +1,117 @@
+PLANTCARE — REPRISE DU PROJET POUR EMERIC
+Mise à jour : 10 décembre 2026 — fin de la séance 6
+
+1. ÉTAT ACTUEL DU PROJET
+
+Les séances 5 et 6 ont été réalisées sur PlantCare :
+- Base PostgreSQL Neon, Prisma, migrations et seed.
+- CRUD complet des plantes et consultation des entretiens.
+- Better Auth : inscription, connexion, déconnexion et sessions.
+- Rôles USER et ADMIN, protection des pages et des Server Actions.
+- Isolation des plantes de chaque utilisateur.
+- Déploiement Vercel et tests manuels en production validés.
+
+Production : https://mmi-plantcare.vercel.app
+
+2. RÉCUPÉRER LE TRAVAIL
+
+Depuis le terminal du projet, vérifier que les modifications locales
+sont sauvegardées avant de changer de branche :
+
+    git status
+    git switch emeric
+    git pull origin emeric
+    git fetch origin
+    git merge origin/main
+
+En cas de conflit, ne pas écraser les modifications : voir avec Ethan.
+
+3. CONFIGURER LE FICHIER .env
+
+Utiliser .env.example comme modèle et compléter le fichier .env :
+
+    DATABASE_URL=""
+    DATABASE_URL_POOLED=""
+    BETTER_AUTH_SECRET=
+    BETTER_AUTH_URL=http://localhost:3000
+
+Demander les deux URL Neon à Ethan en privé.
+Pour le secret local, utiliser un secret valide ou en générer un avec
+la commande npx auth@latest secret après installation des dépendances.
+
+La base Neon est commune au développement et à la production.
+Ne pas créer une nouvelle base, ne pas réinitialiser la base commune,
+ni relancer le seed inutilement. Les migrations sont déjà appliquées.
+Ne jamais versionner le fichier .env ni communiquer les secrets dans Git.
+Les variables SEED ne sont pas nécessaires pour travailler normalement.
+
+4. INSTALLER ET LANCER LE PROJET
+
+    npm install
+    npx prisma generate
+    npm run dev
+
+Si nécessaire, compléter BETTER_AUTH_SECRET avant de lancer le serveur.
+
+Application locale : http://localhost:3000
+Connexion : http://localhost:3000/connexion
+
+Compte : emeric@example.com
+Mot de passe : à demander à Ethan en privé.
+
+Il ne faut plus modifier getCurrentUser() dans lib/data.ts :
+Better Auth identifie automatiquement l'utilisateur connecté.
+Les identifiants des utilisateurs sont désormais des String.
+Les identifiants des plantes restent des Int.
+
+5. VÉRIFIER LE FONCTIONNEMENT
+
+- Connexion et déconnexion.
+- Tableau de bord et affichage de ses propres plantes.
+- Création, modification et suppression d'une plante de test.
+- Consultation de l'historique.
+- Accès à l'administration refusé avec un compte USER.
+
+Attention : les modifications locales des données affectent aussi
+la base utilisée en production. Utiliser uniquement des données de test.
+
+6. PROCHAINES TÂCHES PROPOSÉES POUR EMERIC
+
+- Ajouter, modifier et supprimer les entretiens (CareLog).
+- Créer les formulaires et valider les données avec Zod.
+- Enregistrer les arrosages.
+- Mettre à jour la date du dernier arrosage de la plante.
+- Calculer la date du prochain arrosage.
+- Améliorer la page d'historique.
+
+Fichiers principalement concernés :
+    app/actions/care-logs.ts
+    app/(user)/historique/
+    lib/data.ts
+    lib/schemas.ts
+    components/
+
+Sécurité obligatoire : chaque nouvelle Server Action doit vérifier
+la session avec requireUser() et la propriété de la plante concernée.
+Ne jamais faire confiance à un userId transmis par un formulaire.
+Pour les modifications et suppressions d'entretiens, vérifier aussi
+que l'entretien appartient bien à une plante de l'utilisateur connecté.
+Coordonner toute migration Prisma avec Ethan.
+
+7. ENREGISTRER SON TRAVAIL
+
+Travailler sur la branche emeric, pas directement sur main.
+
+    npx tsc --noEmit
+    git status
+    git add .
+    git diff --cached --stat
+    git commit -m "Ajout de la gestion des entretiens"
+    git push origin emeric
+
+Avant le commit, vérifier les fichiers et les changements indexés
+avec git diff --cached. Aucun secret ni fichier .env ne doit être inclus.
+Les fonctionnalités seront intégrées à main après validation commune.
+
+Penser également à documenter les usages de l'IA dans AI.md
+conformément aux consignes du projet.
